@@ -1,3 +1,8 @@
 node_modules/
 dist/
 .DS_Store
+
+# Derived from the original case images by Vite
+/public/images/*/*.webp
+/public/images/*/*.webp.tmp
+!/public/images/cover/*.webp

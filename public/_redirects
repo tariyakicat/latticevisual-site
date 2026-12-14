@@ -1,1 +1,3 @@
+/blog /news 301
+/blog/* /news/:splat 301
 /* /index.html 200
