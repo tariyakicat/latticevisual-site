@@ -1,7 +1,9 @@
 import React, { useEffect, useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import "./styles.css";
+import "./blog.css";
 import { readPath, urlFor, More } from "./Common";
 import { caseStudies, newsPosts, projects } from "./content";
 import { Header, Footer, Search } from "./Frame";
@@ -10,6 +12,9 @@ import { Services, Studio } from "./Practice";
 import CasePage from "./Case";
 import Journal from "./Journal";
 import ContactPage from "./Contact";
+
+// Blog pages have their own crawlable document. React enhances only the shared frame.
+const blogFooter = document.getElementById("blog-footer");
 
 function App() {
   const [path, setPath] = useState(readPath);
@@ -38,6 +43,7 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (blogFooter) return;
     const resource = path.replace(/^\/journal(\/|$)/,"/news$1").replace(/^\/studio$/,"/about");
     const title = getPageTitle(resource);
     const description = getMetaDescription(resource);
@@ -50,7 +56,7 @@ function App() {
     setMetaContent("meta[property='og:description']", description);
     setMetaContent("meta[property='og:url']", canonicalUrl);
     setMetaContent("meta[property='og:image']", imageUrl);
-    setMetaContent("meta[property='og:type']", path.startsWith("/news/") || path.startsWith("/blog/") ? "article" : "website");
+    setMetaContent("meta[property='og:type']", path.startsWith("/news/") ? "article" : "website");
     setMetaContent("meta[name='twitter:title']", title);
     setMetaContent("meta[name='twitter:description']", description);
     setMetaContent("meta[name='twitter:image']", imageUrl);
@@ -58,6 +64,10 @@ function App() {
   }, [path]);
 
   function navigate(target) {
+    if (blogFooter || /^\/(en|zh)\/blog(\/|$)/.test(target)) {
+      window.location.assign(target);
+      return;
+    }
     if (target !== readPath()) {
       const destination = urlFor(target);
       // Local documents can change the fragment even when pushState is blocked.
@@ -70,6 +80,7 @@ function App() {
   }
   const [gallery,setGallery]=useState({view:"Grid",sector:"All",discipline:"All"});
   useLayoutEffect(()=>{
+    if (blogFooter) return;
     window.scrollTo({top:0,behavior:"instant"});
     document.querySelector("main")?.focus({preventScroll:true});
   },[path]);
@@ -83,24 +94,27 @@ function App() {
       return <CasePage slug={path.slice(6)} caseStudies={caseStudies} projects={projects} go={go}/>;
     if (path==="/services") return <Services go={go}/>;
     if (path==="/about" || path==="/studio") return <Studio go={go}/>;
-    if (path==="/news" || path==="/blog" || path==="/journal") return <Journal slug="" newsPosts={newsPosts} go={go}/>;
-    if (/^\/(news|blog|journal)\//.test(path) && newsPosts.some(p=>p.slug===getNewsSlugFromPath(path)))
+    if (path==="/news" || path==="/journal") return <Journal slug="" newsPosts={newsPosts} go={go}/>;
+    if (/^\/(news|journal)\//.test(path) && newsPosts.some(p=>p.slug===getNewsSlugFromPath(path)))
       return <Journal slug={getNewsSlugFromPath(path)} newsPosts={newsPosts} go={go}/>;
     if (path==="/contact") return <ContactPage go={go}/>;
     return <section className="not-found"><h1>Page not found.</h1><More go={go} to="/work">Browse all work</More></section>;
   }
+  const footer = <Footer path={path} go={go} onSearch={openSearch}/>;
   return <MotionConfig reducedMotion="user">
     <div className="site-shell">
       <Header path={path} go={go} onSearch={openSearch}/>
-      <main key={path} id="main" tabIndex={-1}>{page()}</main>
-      <Footer path={path} go={go} onSearch={openSearch}/>
+      {blogFooter ? createPortal(footer, blogFooter) : <>
+        <main key={path} id="main" tabIndex={-1}>{page()}</main>
+        {footer}
+      </>}
       {searchOpen && <Search go={go} onDismiss={()=>setSearchOpen(false)}/>}
     </div>
   </MotionConfig>;
 }
 
 function getNewsSlugFromPath(path) {
-  return path.replace(/^\/(news|blog|journal)\//, "");
+  return path.replace(/^\/(news|journal)\//, "");
 }
 
 function getPageTitle(path) {
@@ -112,11 +126,11 @@ function getPageTitle(path) {
   }
   if (path === "/services") return "Services | Lattice Visual";
   if (path === "/about") return "Studio | Lattice Visual";
-  if (path.startsWith("/news/") || path.startsWith("/blog/")) {
+  if (path.startsWith("/news/")) {
     const post = newsPosts.find((item) => item.slug === getNewsSlugFromPath(path));
     return `${post?.title || "News"} | Lattice Visual`;
   }
-  if (path === "/news" || path === "/blog") return "Journal | Lattice Visual";
+  if (path === "/news") return "Journal | Lattice Visual";
   if (path === "/contact") return "Contact | Lattice Visual";
   return "Lattice Visual | Brand Visualization Studio";
 }
@@ -126,8 +140,6 @@ function setMetaContent(selector, content) {
 }
 
 function getCanonicalPath(path) {
-  if (path === "/blog") return "/news";
-  if (path.startsWith("/blog/")) return path.replace(/^\/blog\//, "/news/");
   return path === "/" ? "/" : path.replace(/\/$/, "");
 }
 
@@ -162,12 +174,12 @@ function getMetaDescription(path) {
     return "Contact Lattice Visual to discuss brand identity, packaging, product visualization or campaign design.";
   }
 
-  if (path.startsWith("/news/") || path.startsWith("/blog/")) {
+  if (path.startsWith("/news/")) {
     const post = newsPosts.find((item) => item.slug === getNewsSlugFromPath(path));
     return post?.metaDescription || "Articles on brand identity, packaging, product visuals and campaign design from Lattice Visual.";
   }
 
-  if (path === "/news" || path === "/blog") {
+  if (path === "/news") {
     return "Articles on brand identity, packaging, product visuals and campaign design for emerging consumer brands.";
   }
 

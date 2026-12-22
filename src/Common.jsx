@@ -25,7 +25,7 @@ export function Link({ to, go, children, onClick, ...props }) {
   }} {...props}>{children}</a>;
 }
 export function Mark({go}){
-  return <Link go={go} to="/" className="wordmark" aria-label="Lattice Visual home">Lattice Visual</Link>;
+  return <Link go={go} to="/" className="wordmark" aria-label={document.documentElement.lang.startsWith("zh") ? "Lattice Visual 首页" : "Lattice Visual home"}>Lattice Visual</Link>;
 }
 export function More({to,go,children,className=""}){
   return <Link go={go} to={to} className={"more-link "+className}>{children}<Icon name="ArrowUpRight"/></Link>;

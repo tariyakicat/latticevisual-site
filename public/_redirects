@@ -1,3 +1,4 @@
-/blog /news 301
-/blog/* /news/:splat 301
-/* /index.html 200
+/blog /en/blog 301
+/blog/visual-consistency-small-brands /news/visual-consistency-small-brands 301
+/blog/premium-packaging-without-overdesigning /news/premium-packaging-without-overdesigning 301
+/blog/launch-visuals-before-product-photoshoot /news/launch-visuals-before-product-photoshoot 301
