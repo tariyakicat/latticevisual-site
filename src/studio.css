@@ -26,6 +26,14 @@
 .lead-caption h3 span{font-family:"Songti TC","Songti SC","Noto Serif CJK TC",serif;font-weight:400;letter-spacing:.08em;font-size:.43em;vertical-align:.23em}
 .lead-caption p{font-size:clamp(18px,1.55vw,32px);line-height:1.25;max-width:29ch;text-wrap:pretty}
 .lead-caption>span{display:flex;font-size:var(--detail);align-items:center;gap:.45em}
+@media(min-width:741px){
+  .selection>.tile-lattice-beads{display:grid;grid-template-columns:54% 46%;background:#eaf0e2;color:#193c30}
+  .selection>.tile-lattice-beads .work-frame{aspect-ratio:1560/1310}
+  .selection>.tile-lattice-beads .work-tag{align-self:center;padding:4vw}
+  .selection>.tile-lattice-beads h3{font-size:4.5vw;letter-spacing:-.067em}
+  .selection>.tile-lattice-beads p{font:italic 3.5vw/1.04 var(--serif);letter-spacing:-.035em;color:inherit;margin-top:.15em}
+  .selection>.tile-lattice-beads .lv-icon{width:3.2vw;margin-top:.35vw}
+}
 .twin-study{display:grid;grid-template-columns:4.25fr 6fr;gap:5.4vw;align-items:start}
 .twin-study .tile-atlan .work-frame{aspect-ratio:.855;background:#160f0b}
 .tile-atlan .work-frame img:first-child{object-position:50% 40%}
@@ -117,6 +125,7 @@
 .volume-art{position:relative;overflow:hidden;min-height:42vw}
 .volume-art img:first-child{position:absolute;width:100%;height:100%;object-fit:cover}
 .volume-art img+img{position:absolute;width:26%;height:37%;bottom:6%;right:5%;object-fit:cover;border:4px solid var(--stock)}
+.volume-art.tile-lattice-beads img+img{display:none}
 .volume-art.tile-folk-solstice img:first-child{object-position:20% 50%}
 .sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){

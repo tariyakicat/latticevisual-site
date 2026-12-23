@@ -78,7 +78,7 @@ export function Footer({go,path,onSearch}){
 const searchItems=[
   ...blogItems,
   {to:zh?"/en/blog":"/zh/blog",name:zh?"English blog":"中文博客",info:label("Page","页面"),terms:["Blog","博客"]},
-  ...projects.map(p=>({to:"/work/"+p.slug,name:p.title,info:p.discipline,terms:[p.intro,p.client,p.sector,p.year],img:p.coverImage})),
+  ...projects.map(p=>({to:"/work/"+p.slug,name:p.title,info:p.discipline,terms:[p.intro,p.client,p.sector,p.year,...(p.additionalDisciplines || [])],img:p.coverImage})),
   ...newsPosts.map(p=>({to:"/news/"+p.slug,name:p.title,info:"Journal",terms:[p.excerpt,p.category]})),
   ...[...pages,[start,"/contact"]].map(([name,to])=>({name,to,info:label("Page","页面"),terms:[to]}))
 ];

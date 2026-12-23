@@ -7,6 +7,10 @@ const focus = (title, ...details) => ({ title, details });
 // A cover is paired with its own paper and ink colours. A colour belongs to
 // this presentation, not to a brand's production print specifications.
 export const stories = {
+  "lattice-beads": {
+    paper: "#eaf0e2", ink: "#193c30",
+    lead: "This tulip takes 328 beads. You look down to pick up a red one. When you look back, can you still find your place?",
+  },
   yoso: {
     hero: 11, paper: "#e0d8ca", ink: "#30271f",
     line: "Botanical skincare from China.",

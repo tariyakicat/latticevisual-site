@@ -4,6 +4,8 @@ import "./case.css";
 
 import { stories } from "./CaseStories";
 
+const BeadsStory = React.lazy(() => import("./beads/BeadsStory"));
+
 const folio = (count) => String(count).padStart(2, "0");
 
 // The source aspect labels describe the placement, not always the image file.
@@ -162,7 +164,7 @@ function Lightbox({ gallery, initial, title, close }) {
           if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
           touch.current = null;
         }}>
-        <img key={image.src} src={image.src} alt={image.alt} draggable={false} />
+        {image.art || <img key={image.src} src={image.src} alt={image.alt} draggable={false} />}
       </div>
       <div className="cs-bar">
         <div className="cs-caption" aria-live="polite" aria-atomic="true">
@@ -259,9 +261,9 @@ function coverFor(next, studies) {
   return photos[stories[next.slug]?.hero - 1]?.src || next.coverImage;
 }
 
-function ProjectStory({ study, project, next, number, total, go, studies }) {
+function ProjectStory({ study, project, number, total, go }) {
   const [index, setIndex] = useState(null);
-  const { hero, chapters, gallery, line, lead, paper, ink } = useMemo(() => edit(study), [study]);
+  const { hero, chapters, gallery, line, lead } = useMemo(() => edit(study), [study]);
   const open = imageIndex => setIndex(imageIndex);
   const { title, slug } = study;
   const intro = useRef(null);
@@ -270,7 +272,7 @@ function ProjectStory({ study, project, next, number, total, go, studies }) {
     intro.current.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }
   return (
-    <article className="cs-page" data-slug={slug} style={{"--cs-paper":paper,"--cs-ink":ink}}>
+    <>
       <header className="cs-mast">
         <div className="cs-cover">
           <div className="cs-top">
@@ -306,23 +308,10 @@ function ProjectStory({ study, project, next, number, total, go, studies }) {
       </div>
       {chapters.map((chapter, i) => <Chapter key={i} chapter={chapter} open={open}
         study={study} suspended={index !== null} />)}
-      {next && (
-        <div className="cs-end">
-          <div className="cs-top">
-            <span>Next project</span>
-            <Link className="cs-action" go={go} to="/work">All work<Icon name="ArrowUpRight" /></Link>
-          </div>
-          <Link className="cs-next" go={go} to={"/work/" + next.slug}>
-            {next.coverImage && <span><img src={coverFor(next, studies)} alt="" loading="lazy" decoding="async" /></span>}
-            <h2>{next.title}</h2>
-            <Icon name="ArrowRight" />
-          </Link>
-        </div>
-      )}
       {index !== null && (
         <Lightbox gallery={gallery} initial={index} title={title} close={() => setIndex(null)} />
       )}
-    </article>
+    </>
   );
 }
 
@@ -337,8 +326,30 @@ export default function CasePage({ slug, caseStudies, projects, go }) {
       </div>
     );
   }
+  const { paper, ink, lead } = stories[slug] || {};
+  const next = projects[(index + 1) % projects.length];
   return (
-    <ProjectStory key={slug} studies={caseStudies} study={study} project={projects[index]} go={go}
-      number={index + 1} total={projects.length} next={projects[(index + 1) % projects.length]} />
+    <article key={slug} className="cs-page" data-slug={slug} style={{"--cs-paper":paper,"--cs-ink":ink}}>
+      {slug === "lattice-beads" ? (
+        <React.Suspense fallback={<div className="cs-mast" aria-busy="true" />}>
+          <BeadsStory study={study} lead={lead} go={go} Lightbox={Lightbox} />
+        </React.Suspense>
+      ) : (
+        <ProjectStory study={study} project={projects[index]} go={go} number={index+1} total={projects.length} />
+      )}
+      {next && (
+        <div className="cs-end">
+          <div className="cs-top">
+            <span>Next project</span>
+            <Link className="cs-action" go={go} to="/work">All work<Icon name="ArrowUpRight" /></Link>
+          </div>
+          <Link className="cs-next" go={go} to={"/work/" + next.slug}>
+            {next.coverImage && <span><img src={coverFor(next, caseStudies)} alt="" loading="lazy" decoding="async" /></span>}
+            <h2>{next.title}</h2>
+            <Icon name="ArrowRight" />
+          </Link>
+        </div>
+      )}
+    </article>
   );
 }

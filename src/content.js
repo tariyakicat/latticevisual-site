@@ -21,7 +21,7 @@ const services = [
   },
 ];
 
-const disciplines = ["All", "Brand Identity", "Brand Direction", "Packaging & Product", "Campaign Design"];
+const disciplines = ["All", "Brand Identity", "Brand Direction", "Packaging & Product", "Digital Product", "Campaign Design"];
 const sectors = ["All", "Beauty", "Food & Drink", "Lifestyle", "Interiors", "Retail", "Wellness"];
 
 const projects = [
@@ -66,6 +66,19 @@ const projects = [
     intro:
       "Packaging, product and launch visuals for an East London candle brand built around dark luxury, botanical materiality and controlled flame.",
     quote: "Every image should feel like the moment just before you light it.",
+  },
+  {
+    slug: "lattice-beads",
+    title: "Lattice Beads",
+    discipline: "Digital Product",
+    additionalDisciplines: ["Brand Identity"],
+    sector: "Lifestyle",
+    year: "2026",
+    client: "Lattice Beads",
+    ratio: "wide",
+    coverImage: "/images/cover/lattice-beads.webp",
+    intro: "Brand identity, mobile app design and App Store artwork for Lattice Beads. See how a fuse bead pattern travels from a phone to a connected light board.",
+    quote: "One colour at a time.",
   },
   {
     slug: "atlan",
@@ -1209,6 +1222,13 @@ function createCaseStudy(project, index) {
 }
 
 const caseStudies = projects.map((project, index) => {
+  if (project.slug === "lattice-beads") return {
+    ...createCaseStudy(project, index),
+    intro: project.intro,
+    tagline: project.quote,
+    sector: ["Arts & crafts"],
+    services: ["Brand identity", "app design", "App Store art direction"],
+  };
   if (project.slug === "yoso") return yosoCase;
   if (project.slug === "folk-solstice") return folkSolsticeCase;
   if (project.slug === "fern-coal") return fernCoalCase;

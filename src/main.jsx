@@ -154,7 +154,7 @@ function getMetaImage(path) {
 
 function getMetaDescription(path) {
   if (path === "/work") {
-    return "Selected brand identity, packaging, product visualization and campaign design work by Lattice Visual.";
+    return "Selected brand identity, digital product design, packaging, product visualization and campaign work by Lattice Visual.";
   }
 
   if (path.startsWith("/work/")) {

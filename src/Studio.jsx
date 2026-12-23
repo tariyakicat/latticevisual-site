@@ -61,6 +61,7 @@ function Overture(){
 }
 
 const imagery={
+  "lattice-beads":[bySlug["lattice-beads"].coverImage,"A tulip on a phone beside the same pattern on a pegboard","/images/cover/lattice-beads-detail.webp","One colour at a time."],
   yoso:["/images/yoso/11-lifestyle-01.webp","Sunlit skincare on a stone ledge","/images/yoso/07-packaging-set.webp","A skincare ritual in amber and ivory."],
   atlan:["/images/atlan/04-product-01-washi.webp","An illuminated washi paper pendant against black","/images/atlan/08-detail-shadow-geometry.webp","An identity drawn from light and shadow."],
   "folk-solstice":["/images/folk-solstice/C1-life-table.webp","Botanical drinks on a summer table","/images/folk-solstice/C3-life-ingredients.webp","Four botanical blends for one summer."],
@@ -199,6 +200,7 @@ export function Home({go}){
       </header>
       <div className="selection">
         <SkinStudy go={go}/>
+        <WorkImage go={go} project={bySlug["lattice-beads"]} featured/>
         <div className="twin-study">
           {["atlan","brume"].map(slug=><WorkImage go={go} project={bySlug[slug]} key={slug} featured/>)}
         </div>
@@ -268,7 +270,10 @@ function Volume({go,items}){
 export function Portfolio({options,setOptions,go,onSearch}){
   const {view,sector,discipline}=options;
   const update=changes=>setOptions(current=>({...current,...changes}));
-  const items=projects.filter(p=>(sector==="All"||p.sector===sector)&&(discipline==="All"||p.discipline===discipline));
+  const items=projects
+    .filter(p=>sector==="All" || p.sector===sector)
+    .filter(p=>discipline==="All" || p.discipline===discipline || p.additionalDisciplines?.includes(discipline))
+    .map(p=>discipline==="All" || p.discipline===discipline ? p : {...p, discipline});
   const picked=sector!=="All"||discipline!=="All";
   return <section className="inner-plate portfolio">
     <div className="spread-header">
